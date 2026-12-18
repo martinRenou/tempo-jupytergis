@@ -120,7 +120,7 @@ class TempoService:
             {
                 "bbox": ",".join(f"{v:.4f}" for v in bbox),
                 "bboxSR": 4326,
-                "imageSR": 4326,
+                "imageSR": 3857,
                 "size": f"{size[0]},{size[1]}",
                 "format": "png",
                 "transparent": "true",
@@ -244,7 +244,7 @@ def image_service_url(url, bbox, size, rendering_rule, time_ms=None) -> str:
         {
             "bbox": ",".join(f"{v:.4f}" for v in bbox),
             "bboxSR": 4326,
-            "imageSR": 4326,
+            "imageSR": 3857,
             "size": f"{size[0]},{size[1]}",
             "format": "png",
             "transparent": "true",

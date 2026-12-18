@@ -27,7 +27,9 @@ from .picker import MapPicker
 WEB_MERCATOR_R = 6378137.0
 
 # continental view used by the home button
-HOME = {"latitude": 40.0, "longitude": -97.0, "zoom": 3.6}
+#: MapLibre zoom levels (512 px tiles: one level below the OpenLayers ones)
+HOME = {"latitude": 40.0, "longitude": -97.0, "zoom": 2.6}
+MAP_ADAPTER = "maplibre"
 
 
 def mercator_to_lonlat(x: float, y: float) -> tuple[float, float]:
@@ -56,7 +58,8 @@ class MapView:
 
     def __init__(self, height: str = "560px"):
         self.doc = GISDocument(
-            latitude=HOME["latitude"], longitude=HOME["longitude"], zoom=HOME["zoom"]
+            latitude=HOME["latitude"], longitude=HOME["longitude"], zoom=HOME["zoom"],
+            map_adapter=MAP_ADAPTER,
         )
         self._layers: dict[str, str] = {}  # app key -> layer id
         self._sources: dict[str, str] = {}  # app key -> source id
@@ -69,7 +72,8 @@ class MapView:
         cls = f"tl-map-{uuid.uuid4().hex[:8]}"
         self.output.add_class(cls)
         #: invisible helper turning clicks / drags on the map into coordinates
-        self.picker = MapPicker(selector=f".{cls} .ol-viewport", extent=self._mercator_extent())
+        self.picker = MapPicker(selector=f".{cls} .maplibregl-map")
+        self.picker.extent = self._mercator_extent()
         with self.output:
             from IPython.display import display
 
@@ -94,7 +98,7 @@ class MapView:
         self.picker.observe(handler, "pick")
 
     def view(self) -> dict:
-        """Current view: ``zoom``, ``center`` and ``bbox`` (lon/lat)."""
+        """Current view: ``zoom``, ``center``, ``bbox`` (lon/lat) and ``deg_per_px``."""
         opts = dict(self.doc._options)
         zoom = float(opts.get("zoom", HOME["zoom"]))
         center = (float(opts.get("longitude", HOME["longitude"])), float(opts.get("latitude", HOME["latitude"])))
@@ -105,11 +109,14 @@ class MapView:
             x1, y1 = mercator_to_lonlat(extent[2], extent[3])
             bbox = (x0, y0, x1, y1)
         if bbox is None:
-            # approximate from the zoom level, for a ~1000x560 px map
-            deg_per_px = 360 / (256 * 2**zoom)
-            hw, hh = 500 * deg_per_px, 280 * deg_per_px
+            # approximate from the zoom level (MapLibre: 512 px tiles)
+            w, h = self.picker.size or (1000, 560)
+            deg_per_px = 360 / (512 * 2**zoom)
+            hw, hh = w / 2 * deg_per_px, h / 2 * deg_per_px
             bbox = (center[0] - hw, center[1] - hh, center[0] + hw, center[1] + hh)
-        return {"zoom": zoom, "center": center, "bbox": bbox}
+        width = self.picker.size[0] if self.picker.size else 0
+        deg_per_px = (bbox[2] - bbox[0]) / width if width else 360 / (512 * 2**zoom)
+        return {"zoom": zoom, "center": center, "bbox": bbox, "deg_per_px": deg_per_px}
 
     def fly_to(self, lon: float, lat: float, zoom: float | None = None) -> None:
         """Center the map on ``lon, lat`` (keeping the current zoom if ``zoom`` is None)."""

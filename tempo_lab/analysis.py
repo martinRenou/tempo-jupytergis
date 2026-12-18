@@ -442,7 +442,7 @@ class AnalysisPanel:
 
     def _zoom_region(self, r: Region):
         if r.kind == "point":
-            self.app.map.fly_to(r.geometry["x"], r.geometry["y"], 8)
+            self.app.map.fly_to(r.geometry["x"], r.geometry["y"], 7)
         else:
             g = r.geometry
             self.app.map.fit_bounds((g["xmin"], g["ymin"], g["xmax"], g["ymax"]))

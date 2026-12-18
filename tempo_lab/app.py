@@ -27,7 +27,16 @@ DEFAULT_ORDER = [
 ]
 ALWAYS_SHOWN = 3  # number of cards shown before "Show me more!"
 
-FULL_BASE_SIZE = (3100, 1180)  # full field of regard image (0.05°/px)
+def mercator_height(bbox, width: int) -> int:
+    """Pixel height of a Web Mercator image of ``bbox`` that is ``width`` pixels wide."""
+    x0, y0, x1, y1 = bbox
+    merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))  # noqa: E731
+    return max(1, int(round(width * (merc(y1) - merc(y0)) / math.radians(x1 - x0))))
+
+
+# Images are requested in Web Mercator (imageSR=3857): the MapLibre viewer draws
+# image layers with a linear Web Mercator mapping of their corners.
+FULL_BASE_SIZE = (3100, mercator_height(FOR_BBOX, 3100))  # full field of regard image (0.05° per px in x)
 MAX_IMAGE_PX = 4096
 
 HOW_TO = """
@@ -220,7 +229,6 @@ class TempoLab:
     def _image_request(self, native_res: float):
         """Bounding box and pixel size of the image for the current view."""
         view = self.map.view()
-        zoom = view["zoom"]
         x0, y0, x1, y1 = view["bbox"]
         fx0, fy0, fx1, fy1 = FOR_BBOX
         w, h = x1 - x0, y1 - y0
@@ -229,33 +237,34 @@ class TempoLab:
         bx0, by0, bx1, by1 = max(px0, fx0), max(py0, fy0), min(px1, fx1), min(py1, fy1)
         if bx1 <= bx0 or by1 <= by0:
             return None
-        deg_per_px = 360 / (256 * 2**zoom)
+        deg_per_px = view["deg_per_px"]
         res = max(native_res, deg_per_px)
         # keep the previous image while it covers the view at a suitable resolution,
         # so that small pans and zooms do not swap the images
         last = self._last_request.get(native_res)
         if last is not None:
             (lx0, ly0, lx1, ly1), (lw, lh) = last
-            last_res = (lx1 - lx0) / lw
+            last_res = (lx1 - lx0) / lw  # degrees of longitude per pixel
             vx0, vy0, vx1, vy1 = max(x0, fx0), max(y0, fy0), min(x1, fx1), min(y1, fy1)
             covers = lx0 <= vx0 + 1e-9 and ly0 <= vy0 + 1e-9 and lx1 >= vx1 - 1e-9 and ly1 >= vy1 - 1e-9
             if covers and res / 1.6 <= last_res <= res * 1.6:
                 return last
-        req = self._compute_request(zoom, res, native_res, (bx0, by0, bx1, by1))
+        req = self._compute_request(deg_per_px, res, native_res, (bx0, by0, bx1, by1))
         self._last_request[native_res] = req
         return req
 
-    def _compute_request(self, zoom, res, native_res, padded):
+    def _compute_request(self, deg_per_px, res, native_res, padded):
         fx0, fy0, fx1, fy1 = FOR_BBOX
         bx0, by0, bx1, by1 = padded
-        if (bx1 - bx0) >= 0.6 * (fx1 - fx0) or zoom < 4.3:
+        if (bx1 - bx0) >= 0.6 * (fx1 - fx0) or deg_per_px > 0.07:
             if native_res >= NATIVE_RES:  # TEMPO: a fixed, cacheable full image
                 return FOR_BBOX, FULL_BASE_SIZE
         # snap to a grid so that the URLs can be reused from the browser cache
         step = res * 64
         bx0, by0 = math.floor(bx0 / step) * step, math.floor(by0 / step) * step
         bx1, by1 = math.ceil(bx1 / step) * step, math.ceil(by1 / step) * step
-        W, H = (bx1 - bx0) / res, (by1 - by0) / res
+        W = (bx1 - bx0) / res
+        H = mercator_height((bx0, by0, bx1, by1), max(1, int(round(W))))
         scale = max(W / MAX_IMAGE_PX, H / MAX_IMAGE_PX, 1)
         size = (max(1, int(round(W / scale))), max(1, int(round(H / scale))))
         return (bx0, by0, bx1, by1), size
@@ -501,4 +510,4 @@ class TempoLab:
 
     def _go_to(self, place):
         self.time.status.value = f"📍 {place.name}"
-        self.map.fly_to(place.lon, place.lat, 9)
+        self.map.fly_to(place.lon, place.lat, 8)
