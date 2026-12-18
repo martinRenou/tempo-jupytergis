@@ -1,0 +1,180 @@
+/* TEMPO Lab notebook app — dark theme inspired by the original web app */
+.tempo-lab {
+  --tl-bg: #121212;
+  --tl-panel: #1b1b1b;
+  --tl-card: #262626;
+  --tl-border: #4a4a4a;
+  --tl-text: #f2f2f2;
+  --tl-muted: #b8b8b8;
+  --tl-accent: #ffd84d;
+  --tl-blue: #0a2a9e;
+  --tl-link: #8ec5ff;
+
+  --jp-widgets-color: var(--tl-text);
+  --jp-widgets-label-color: var(--tl-text);
+  --jp-widgets-readout-color: var(--tl-text);
+  --jp-widgets-input-color: var(--tl-text);
+  --jp-widgets-input-background-color: #2e2e2e;
+  --jp-widgets-input-border-color: var(--tl-border);
+  --jp-widgets-input-focus-border-color: var(--tl-accent);
+  --jp-widgets-slider-active-handle-color: var(--tl-accent);
+  --jp-widgets-slider-handle-border-color: #2196f3;
+  --jp-widgets-slider-handle-background-color: #2196f3;
+  --jp-widgets-slider-track-color: #3a6f9a;
+  --jp-widgets-font-size: 13px;
+  --jp-ui-font-color1: var(--tl-text);
+  --jp-content-font-color1: var(--tl-text);
+
+  background: var(--tl-bg);
+  color: var(--tl-text);
+  font-family: "Lexend", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  border-radius: 6px;
+  padding: 0 0 12px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.tempo-lab * { box-sizing: border-box; }
+.tempo-lab a { color: var(--tl-link); }
+.tempo-lab .widget-html-content, .tempo-lab .widget-label { color: var(--tl-text); }
+.tempo-lab .widget-html { margin: 0; }
+
+/* ---------------------------------------------------------------- header */
+.tl-header { align-items: center; padding: 10px 16px; gap: 12px; }
+.tl-title {
+  flex: 1 1 auto; text-align: center; color: var(--tl-accent);
+  font-size: 34px; font-weight: 700; letter-spacing: .5px; line-height: 1.1;
+}
+.tl-logo { font-size: 34px; }
+.tempo-lab .tl-icon-btn button, .tempo-lab button.tl-icon-btn {
+  background: transparent; color: var(--tl-accent); border: 2px solid var(--tl-accent);
+  border-radius: 8px; font-size: 16px;
+}
+
+/* ---------------------------------------------------------------- columns */
+.tl-columns { align-items: stretch; gap: 8px; padding: 0 8px; }
+.tl-left, .tl-right {
+  background: var(--tl-panel); border-radius: 4px; padding: 10px;
+  overflow-y: auto; overflow-x: hidden;
+}
+.tl-center { flex: 1 1 auto; min-width: 0; }
+.tl-intro { color: var(--tl-text); font-size: 14px; line-height: 1.4; }
+.tl-intro ul { margin: 4px 0 8px 0; padding-left: 16px; font-size: 12px; color: var(--tl-muted); }
+
+/* ---------------------------------------------------------------- layer cards */
+.tl-card {
+  background: var(--tl-card); border: 1px solid #8a8a8a; border-radius: 8px;
+  padding: 4px 6px; margin: 0 0 8px 0; width: 100%;
+}
+.tl-card-row { align-items: center; gap: 2px; width: 100%; }
+.tempo-lab .tl-card .widget-checkbox { width: auto; flex: 1 1 auto; }
+.tempo-lab .tl-card .widget-checkbox label { font-size: 13px; white-space: normal; line-height: 1.2; }
+.tempo-lab .tl-card .widget-checkbox input { accent-color: #2196f3; width: 16px; height: 16px; }
+.tempo-lab .tl-card .widget-slider { width: 80px !important; min-width: 80px; }
+.tempo-lab .tl-mini-btn button, .tempo-lab button.tl-mini-btn {
+  background: transparent; color: var(--tl-text); border: none; padding: 0 2px;
+  min-width: 18px; width: 20px; height: 22px; font-size: 13px; box-shadow: none;
+}
+.tempo-lab button.tl-mini-btn:hover { color: var(--tl-accent); }
+.tempo-lab .tl-mini-btn.mod-active, .tempo-lab button.tl-mini-btn.mod-active { color: var(--tl-accent); background: transparent; box-shadow: none; }
+.tl-info { font-size: 12px; line-height: 1.45; color: var(--tl-text); padding: 6px 4px; border-top: 1px solid var(--tl-border); }
+.tl-info h4 { margin: 0 0 4px 0; color: var(--tl-accent); font-size: 13px; }
+
+.tl-colorbar { font-size: 11px; padding: 2px 0 2px 2px; width: 100%; }
+.tl-colorbar .labels { display: flex; justify-content: space-between; align-items: baseline; }
+.tl-colorbar .bar { height: 14px; border: 1px solid #000; border-radius: 2px; margin-top: 1px; }
+.tl-legend { font-size: 11px; display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 2px; }
+.tl-legend span.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; border: 1px solid #000; vertical-align: -1px; }
+.tl-legend span.sq { display: inline-block; width: 10px; height: 10px; margin-right: 3px; border: 1px solid #555; vertical-align: -1px; }
+
+.tempo-lab button.tl-yellow, .tempo-lab .tl-yellow button {
+  background: var(--tl-accent); color: #000; font-weight: 700; letter-spacing: 1.5px;
+  border-radius: 3px; border: none; text-transform: uppercase; font-size: 12px;
+}
+.tempo-lab button.tl-yellow:hover { filter: brightness(1.08); }
+.tempo-lab button.tl-outline {
+  background: transparent; color: var(--tl-accent); border: 1px solid var(--tl-accent);
+  border-radius: 3px; text-transform: uppercase; letter-spacing: 1px; font-size: 11px;
+}
+.tempo-lab button.tl-plain {
+  background: #333; color: var(--tl-text); border: 1px solid var(--tl-border); border-radius: 3px; font-size: 12px;
+}
+.tempo-lab button:disabled { opacity: .45; }
+.tempo-lab .widget-checkbox.tl-option label { font-size: 13px; }
+.tempo-lab .widget-checkbox.tl-option input { accent-color: #2196f3; }
+
+/* ---------------------------------------------------------------- map */
+.tl-map-header {
+  background: var(--tl-blue); color: #fff; font-size: 19px; padding: 6px 16px;
+  border-radius: 4px 4px 0 0; align-items: center;
+}
+.tl-map-output { border: 1px solid #333; background: #ddd; overflow: hidden; }
+/* Specta adds a top margin to the first output of every output area */
+.tempo-lab .tl-map-output.widget-output.jupyter-widgets .jp-OutputArea.jp-OutputArea > .jp-OutputArea-child.jp-OutputArea-child:first-child { margin: 0 !important; }
+/* the JupyterGIS toolbar is hidden in cell outputs, but its 32px stay reserved by the layout */
+.tl-map-output .jgis-cell-output-widget { margin-top: -32px !important; height: calc(100% + 32px) !important; }
+.tl-map-output .jp-OutputArea-output,
+.tl-map-output .jp-OutputArea-child,
+.tl-map-output .jp-OutputArea,
+.tl-map-output .jupytergis-notebook-widget { height: 100% !important; padding: 0 !important; margin: 0 !important; }
+.tl-map-output .jp-OutputArea-prompt { display: none !important; }
+/* the app provides its own layer panel */
+.tl-map-output .jgis-left-panel-container,
+.tl-map-output .jgis-right-panel-container,
+.tl-map-output .jgis-floating-right-panel,
+.tl-map-output .jgis-floating-panel-dock,
+.tl-map-output .jgis-merged-panel-container,
+.tl-map-output .jgis-panels-wrapper { display: none !important; }
+.tl-search { gap: 4px; align-items: center; padding: 6px 0; }
+.tempo-lab .tl-search input { border-radius: 6px; font-size: 14px; }
+
+/* ---------------------------------------------------------------- time */
+.tl-time-row { align-items: center; gap: 8px; padding: 6px 8px 0 8px; }
+.tl-time-badge {
+  display: inline-block; background: var(--tl-accent); color: #000; font-size: 16px;
+  padding: 4px 10px; border: 3px solid #2196f3; border-radius: 3px; white-space: nowrap;
+}
+.tempo-lab .tl-time-slider { flex: 1 1 auto; }
+.tempo-lab .tl-time-slider .noUi-handle, .tempo-lab .tl-time-slider .ui-slider-handle { background: var(--tl-accent) !important; }
+.tl-section-title { font-size: 22px; font-weight: 700; margin: 14px 8px 2px 8px; }
+.tl-section-sub { margin: 0 8px 8px 8px; color: var(--tl-text); }
+.tl-status { font-size: 12px; color: var(--tl-muted); padding: 2px 8px; min-height: 18px; }
+.tl-status.error { color: #ff8a80; }
+
+/* ---------------------------------------------------------------- analysis */
+.tl-panel-block { background: #222; border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; }
+.tl-panel-block h3 { margin: 2px 0 6px 0; font-size: 15px; font-weight: 700; color: var(--tl-text); }
+.tl-item {
+  background: #2c2c2c; border-left: 6px solid #888; border-radius: 3px; padding: 4px 6px; margin: 4px 0;
+  align-items: center; gap: 4px; width: 100%;
+}
+.tl-item-text { flex: 1 1 auto; font-size: 12px; line-height: 1.3; overflow: hidden; }
+.tl-item-text b { font-size: 13px; }
+.tl-creator { border: 1px dashed var(--tl-accent); border-radius: 4px; padding: 6px; margin: 6px 0; gap: 4px; }
+.tl-help { font-size: 12px; color: var(--tl-muted); line-height: 1.35; }
+.tempo-lab .tl-creator .widget-dropdown, .tempo-lab .tl-creator .widget-datepicker,
+.tempo-lab .tl-creator .widget-text { width: 100%; }
+.tempo-lab .widget-toggle-buttons .widget-toggle-button { font-size: 11px; background: #333; color: var(--tl-text); }
+.tempo-lab .widget-toggle-buttons .widget-toggle-button.mod-active { background: var(--tl-accent); color: #000; }
+.tempo-lab .widget-radio-box label { color: var(--tl-text); font-size: 13px; }
+.tempo-lab .widget-radio-box input { accent-color: var(--tl-accent); }
+.tempo-lab .widget-inline-hbox .widget-label { color: var(--tl-text); }
+.tempo-lab .jupyter-widgets.widget-inline-hbox.widget-dropdown select,
+.tempo-lab select { background: #2e2e2e; color: var(--tl-text); }
+.tempo-lab input[type="date"] { color-scheme: dark; }
+.tempo-lab .progress-bar { background-color: var(--tl-accent) !important; }
+
+/* ---------------------------------------------------------------- graphs */
+.tl-graphs { margin: 10px 8px 0 8px; background: var(--tl-panel); border-radius: 4px; padding: 8px 10px; }
+.tl-graphs h3 { margin: 0 0 6px 0; font-size: 17px; }
+.tl-plot { background: #fff; border-radius: 4px; min-height: 360px; }
+.tl-footer { font-size: 11px; color: var(--tl-muted); padding: 10px 16px 0 16px; line-height: 1.5; }
+
+/* Play widget: do not depend on Font Awesome (not loaded in every frontend) */
+.tempo-lab .widget-play button { min-width: 34px; width: 34px; padding: 0; background: var(--tl-accent); color: #000; border: none; border-radius: 4px; margin-right: 2px; }
+.tempo-lab .widget-play button i.fa { font-family: inherit !important; font-style: normal; font-size: 14px; }
+.tempo-lab .widget-play button i.fa::before { content: none; }
+.tempo-lab .widget-play button i.fa-play::before { content: "▶"; }
+.tempo-lab .widget-play button i.fa-pause::before { content: "❚❚"; font-size: 11px; }
+.tempo-lab .widget-play button i.fa-stop::before { content: "■"; }
+.tempo-lab .widget-play button i.fa-retweet::before { content: "↻"; }
+.tempo-lab .widget-play button.mod-active { background: #2196f3; color: #fff; }
