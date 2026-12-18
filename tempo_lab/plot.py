@@ -21,7 +21,8 @@ function loadPlotly() {
 function render({ model, el }) {
   const div = document.createElement("div");
   div.style.width = "100%";
-  div.style.minHeight = (model.get("height") || 380) + "px";
+  div.style.height = (model.get("height") || 380) + "px";
+  div.style.overflow = "hidden";
   el.appendChild(div);
   let Plotly = null;
   let disposed = false;
@@ -33,7 +34,8 @@ function render({ model, el }) {
       model.get("layout") || {}
     );
     const data = model.get("data") || [];
-    Plotly.react(div, data, layout, { responsive: true, displaylogo: false, ...(model.get("config") || {}) });
+    div.style.height = layout.height + "px";
+    Plotly.react(div, data, layout, { responsive: false, displaylogo: false, ...(model.get("config") || {}) });
   };
 
   loadPlotly().then(P => { Plotly = P; draw(); }).catch(err => {
@@ -44,7 +46,19 @@ function render({ model, el }) {
   model.on("change:layout", draw);
   model.on("change:height", draw);
 
-  const ro = new ResizeObserver(() => { if (Plotly && div.data) Plotly.Plots.resize(div); });
+  // relayout only when the width really changes (the height is fixed), and at
+  // most once per frame, so that the chart can never feed a resize loop
+  let lastWidth = 0, pending = false;
+  const ro = new ResizeObserver(() => {
+    const w = Math.round(el.getBoundingClientRect().width);
+    if (!w || Math.abs(w - lastWidth) < 2 || pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      lastWidth = Math.round(el.getBoundingClientRect().width);
+      if (Plotly && div.data && lastWidth) Plotly.Plots.resize(div);
+    });
+  });
   ro.observe(el);
   return () => { disposed = true; ro.disconnect(); if (Plotly) Plotly.purge(div); };
 }

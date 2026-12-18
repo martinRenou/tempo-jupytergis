@@ -65,11 +65,12 @@ U.S. EIA power plants; basemaps © Esri and OpenStreetMap contributors; place se
 class TempoLab:
     """TEMPO Lab in a notebook. Display the instance to show the app."""
 
-    def __init__(self, map_height: str = "560px"):
+    def __init__(self, map_height: str = "max(440px, calc(100vh - 250px))"):
         self.map = MapView(height=map_height)
         self.order = list(DEFAULT_ORDER)
         self.rgb = False
         self._image_keys: dict[str, tuple] = {}
+        self._last_request: dict[float, tuple] = {}
 
         self.time = TimeControl(self._primary_service, self._on_time, self._on_date)
         self.cards: dict[str, LayerCard] = {}
@@ -230,6 +231,23 @@ class TempoLab:
             return None
         deg_per_px = 360 / (256 * 2**zoom)
         res = max(native_res, deg_per_px)
+        # keep the previous image while it covers the view at a suitable resolution,
+        # so that small pans and zooms do not swap the images
+        last = self._last_request.get(native_res)
+        if last is not None:
+            (lx0, ly0, lx1, ly1), (lw, lh) = last
+            last_res = (lx1 - lx0) / lw
+            vx0, vy0, vx1, vy1 = max(x0, fx0), max(y0, fy0), min(x1, fx1), min(y1, fy1)
+            covers = lx0 <= vx0 + 1e-9 and ly0 <= vy0 + 1e-9 and lx1 >= vx1 - 1e-9 and ly1 >= vy1 - 1e-9
+            if covers and res / 1.6 <= last_res <= res * 1.6:
+                return last
+        req = self._compute_request(zoom, res, native_res, (bx0, by0, bx1, by1))
+        self._last_request[native_res] = req
+        return req
+
+    def _compute_request(self, zoom, res, native_res, padded):
+        fx0, fy0, fx1, fy1 = FOR_BBOX
+        bx0, by0, bx1, by1 = padded
         if (bx1 - bx0) >= 0.6 * (fx1 - fx0) or zoom < 4.3:
             if native_res >= NATIVE_RES:  # TEMPO: a fixed, cacheable full image
                 return FOR_BBOX, FULL_BASE_SIZE

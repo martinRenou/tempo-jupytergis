@@ -46,6 +46,31 @@ app = TempoLab()
 app
 ```
 
+### Going further in Python
+
+Open `tempo_lab.ipynb` in JupyterLab (instead of the presentation mode) to work with
+the app object directly:
+
+```python
+# all the datasets created in the app, as pandas DataFrames
+for name, ds in app.datasets.items():
+    display(ds.df.describe())
+
+# regions, time ranges and datasets can also be created programmatically
+import datetime as dt
+from tempo_lab.analysis import Dataset, TimeRange
+
+boston = app.analysis.add_region("point", {"x": -71.06, "y": 42.36}, name="Boston")
+week = app.analysis.add_timerange(
+    TimeRange("Last week", dt.date(2026, 12, 9), dt.date(2026, 12, 15), "US/Eastern")
+)
+ds = Dataset("NO₂ in Boston", boston, week, "no2")
+ds.fetch()
+app.analysis.add_dataset(ds)   # also shown in the graphs of the app
+
+app.map.doc  # the JupyterGIS document
+```
+
 ## Data sources
 
 All data is fetched live from public, CORS-enabled services:

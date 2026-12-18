@@ -178,3 +178,19 @@
 .tempo-lab .widget-play button i.fa-stop::before { content: "■"; }
 .tempo-lab .widget-play button i.fa-retweet::before { content: "↻"; }
 .tempo-lab .widget-play button.mod-active { background: #2196f3; color: #fff; }
+
+/* ------------------------------------------------- full-window app in Specta */
+.specta-article-host-widget:has(.tempo-lab),
+.specta-output-host:has(.tempo-lab) { margin: 0 !important; padding: 0 !important; display: block !important; }
+.specta-article-host-widget:has(.tempo-lab) .specta-article-outputs-panel,
+.specta-article-host-widget:has(.tempo-lab) .specta-cell-output,
+.specta-output-host:has(.tempo-lab) .specta-cell-output { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+.specta-article-host-widget .jp-OutputArea > .jp-OutputArea-child:first-child:has(> .jp-OutputArea-output .tempo-lab),
+.specta-output-host .jp-OutputArea > .jp-OutputArea-child:first-child:has(> .jp-OutputArea-output .tempo-lab),
+.jp-CodeCell:has(.tempo-lab) { margin-top: 0 !important; }
+.jp-OutputArea-output:has(> .tempo-lab) { padding: 0 !important; }
+.tempo-lab { min-height: 100vh; box-sizing: border-box; border-radius: 0 !important; }
+/* Specta's article typography must not leak into the app */
+.tempo-lab p, .tempo-lab ul, .tempo-lab ol { font-size: 13px !important; line-height: 1.45 !important; margin: 0.4em 0 !important; letter-spacing: normal !important; }
+.tempo-lab h3, .tempo-lab h4 { margin: 0.4em 0 !important; font-family: inherit; }
+.jp-specta-notebook-panel:has(.tempo-lab) { padding: 0 !important; top: 0 !important; height: 100% !important; }

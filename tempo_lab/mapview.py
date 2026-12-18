@@ -112,19 +112,31 @@ class MapView:
         return {"zoom": zoom, "center": center, "bbox": bbox}
 
     def fly_to(self, lon: float, lat: float, zoom: float | None = None) -> None:
-        opts = {"longitude": lon, "latitude": lat, "useExtent": False}
-        if zoom is not None:
-            opts["zoom"] = zoom
-        with self.doc.ydoc.transaction():
-            for k, v in opts.items():
-                self.doc._options[k] = v
+        """Center the map on ``lon, lat`` (keeping the current zoom if ``zoom`` is None)."""
+        view = self.view()
+        x0, y0, x1, y1 = view["bbox"]
+        scale = 2 ** (view["zoom"] - zoom) if zoom is not None else 1.0
+        hw, hh = (x1 - x0) * scale / 2, (y1 - y0) * scale / 2
+        self.fit_bounds((lon - hw, lat - hh, lon + hw, lat + hh))
 
     def fit_bounds(self, bbox: tuple[float, float, float, float]) -> None:
-        x0, y0 = lonlat_to_mercator(bbox[0], bbox[1])
-        x1, y1 = lonlat_to_mercator(bbox[2], bbox[3])
-        with self.doc.ydoc.transaction():
-            self.doc._options["extent"] = [x0, y0, x1, y1]
-            self.doc._options["useExtent"] = True
+        """Zoom the map to a lon/lat bounding box.
+
+        JupyterGIS only applies the view options of the document once, when the
+        map is created; afterwards the frontend owns the view.  Moving the map
+        from Python is done with ``zoom_to_layer`` on an invisible layer that
+        covers the target box (a fresh layer each time, so that the frontend
+        waits for it to be rendered before zooming).
+        """
+        x0, y0, x1, y1 = bbox
+        y0, y1 = max(y0, -85), min(y1, 85)
+        data = {"type": "FeatureCollection", "features": [{
+            "type": "Feature", "properties": {},
+            "geometry": {"type": "Polygon", "coordinates": [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]},
+        }]}
+        self.remove("_zoom_target")
+        self.add_geojson("_zoom_target", data, "Zoom target", [constant([0, 0, 0, 0]).encoding("stroke", "fill")], 0.0)
+        self.doc.zoom_to_layer(self._layers["_zoom_target"])
 
     def home(self) -> None:
         self.fly_to(HOME["longitude"], HOME["latitude"], HOME["zoom"])
