@@ -1,5 +1,7 @@
 # TEMPO Lab — notebook edition
 
+**[▶ Open in Notebook.link](https://notebook.link/github/martinRenou/tempo-jupytergis/?path=tempo_lab.ipynb)**
+
 An interactive notebook to explore hourly air-quality observations from NASA's
 **TEMPO** satellite instrument, built with [ipywidgets](https://ipywidgets.readthedocs.io),
 [anywidget](https://anywidget.dev) and [JupyterGIS](https://github.com/geojupyter/jupytergis).
@@ -25,13 +27,14 @@ app with [Specta](https://github.com/notebook-link/specta).
 
 ## Usage
 
-Open in Notebook.link (presentation mode):
+Open in Notebook.link:
 
 ```
-https://notebook.link/github/<owner>/<repo>/?path=tempo_lab.ipynb
+https://notebook.link/github/martinRenou/tempo-jupytergis/?path=tempo_lab.ipynb
 ```
 
-and choose the *presentation* interface when creating the link. The environment
+To show it as an app, choose the *presentation* interface style when creating the
+link. Specta then renders `tempo_lab.ipynb` in its article layout. The environment
 used by Notebook.link is defined in [`.nblink/environment.yml`](.nblink/environment.yml).
 
 Locally, the `tempo_lab` package also works in a regular JupyterLab with
